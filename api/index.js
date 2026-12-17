@@ -16,6 +16,12 @@ async function ensureDb() {
 }
 
 export default async function handler(req, res) {
-  await ensureDb();
-  return app(req, res);
+  try {
+    await ensureDb();
+    return app(req, res);
+  } catch (err) {
+    console.error('Serverless handler error:', err);
+    const message = err?.message || 'Internal server error';
+    return res.status(500).json({ ok: false, message, code: 'FUNCTION_ERROR' });
+  }
 }
